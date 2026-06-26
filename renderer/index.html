@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S.</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Window drag region + controls -->
+<div class="titlebar">
+  <span class="titlebar-drag"></span>
+  <div class="titlebar-controls">
+    <button onclick="window.jarvis.minimize()" class="wbtn min">─</button>
+    <button onclick="window.jarvis.maximize()" class="wbtn max">□</button>
+    <button onclick="window.jarvis.close()" class="wbtn cls">✕</button>
+  </div>
+</div>
+
+<!-- Background canvas (stars + nebula) -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- Vignette -->
+<div class="vignette"></div>
+
+<!-- Corner decorations -->
+<div class="corner tl"></div>
+<div class="corner tr"></div>
+<div class="corner bl"></div>
+<div class="corner br"></div>
+
+<!-- Scan line -->
+<div class="scanline"></div>
+
+<!-- ═══════════════════════════════ PANELS ═══════════════════════════════ -->
+
+<!-- TOP CENTER: Identity + Clock -->
+<div class="panel p-top-center">
+  <div class="stark-logo">J·A·R·V·I·S</div>
+  <div class="stark-sub">Just A Rather Very Intelligent System &nbsp;·&nbsp; v0.1.0</div>
+  <div class="clock" id="clock">--:--:--</div>
+  <div class="date" id="date-str">---</div>
+</div>
+
+<!-- TOP LEFT: System -->
+<div class="panel p-tl">
+  <div class="panel-header">System Core</div>
+  <div class="metric-row"><span class="ml">CPU</span><span class="mv" id="cpu-val">—</span></div>
+  <div class="bar"><div class="bar-fill" id="cpu-bar" style="width:0%"></div></div>
+  <div class="metric-row"><span class="ml">Memory</span><span class="mv" id="ram-val">—</span></div>
+  <div class="bar"><div class="bar-fill" style="width:51%"></div></div>
+  <div class="metric-row"><span class="ml">Uptime</span><span class="mv" id="uptime">00:00:00</span></div>
+  <div class="metric-row"><span class="ml">Platform</span><span class="mv cyan">MacBook Pro</span></div>
+  <div class="metric-row"><span class="ml">Electron</span><span class="mv cyan">v28</span></div>
+</div>
+
+<!-- TOP RIGHT: Cloud / Network -->
+<div class="panel p-tr">
+  <div class="panel-header">Cloud Brain</div>
+  <div class="metric-row"><span class="ml">Firebase</span><span class="mv green" id="fb-status">Connecting...</span></div>
+  <div class="bar"><div class="bar-fill green-fill" id="fb-bar" style="width:0%"></div></div>
+  <div class="metric-row"><span class="ml">AI Model</span><span class="mv" id="model-name">Groq · Llama 3</span></div>
+  <div class="bar"><div class="bar-fill" style="width:80%"></div></div>
+  <div class="metric-row"><span class="ml">Latency</span><span class="mv" id="latency">— ms</span></div>
+  <div class="metric-row"><span class="ml">Brain Status</span><span class="mv green" id="brain-status">Loading...</span></div>
+  <div class="metric-row"><span class="ml">Memory</span><span class="mv cyan">Firebase</span></div>
+</div>
+
+<!-- MID LEFT: Arc gauges + power -->
+<div class="panel p-ml">
+  <div class="panel-header">Power Matrix</div>
+  <div class="gauges-row">
+    <svg class="gauge" viewBox="0 0 80 80">
+      <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(0,80,120,.3)" stroke-width="5"/>
+      <circle cx="40" cy="40" r="30" fill="none" stroke="#00e5ff" stroke-width="5"
+        stroke-dasharray="141 47" stroke-dashoffset="47" stroke-linecap="round"
+        style="filter:drop-shadow(0 0 5px #00e5ff)"/>
+      <text x="40" y="37" text-anchor="middle" fill="#00e5ff" font-size="11" font-family="Orbitron, monospace" font-weight="700">75%</text>
+      <text x="40" y="50" text-anchor="middle" fill="rgba(0,180,200,.4)" font-size="6" font-family="Share Tech Mono, monospace">CORE A</text>
+    </svg>
+    <svg class="gauge" viewBox="0 0 80 80">
+      <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(0,80,120,.3)" stroke-width="5"/>
+      <circle cx="40" cy="40" r="30" fill="none" stroke="#00ff9d" stroke-width="5"
+        stroke-dasharray="122 66" stroke-dashoffset="47" stroke-linecap="round"
+        style="filter:drop-shadow(0 0 5px #00ff9d)"/>
+      <text x="40" y="37" text-anchor="middle" fill="#00ff9d" font-size="11" font-family="Orbitron, monospace" font-weight="700">65%</text>
+      <text x="40" y="50" text-anchor="middle" fill="rgba(0,180,200,.4)" font-size="6" font-family="Share Tech Mono, monospace">CORE B</text>
+    </svg>
+  </div>
+  <div class="metric-row"><span class="ml">Entropy</span><span class="mv" id="entropy">0.441</span></div>
+  <div class="bar"><div class="bar-fill" style="width:44%"></div></div>
+  <div class="metric-row"><span class="ml">Dimension</span><span class="mv" id="dimension">3.000</span></div>
+</div>
+
+<!-- MID RIGHT: Agent Matrix -->
+<div class="panel p-mr">
+  <div class="panel-header">Agent Matrix</div>
+  <div id="agent-list">
+    <!-- populated by JS -->
+  </div>
+</div>
+
+<!-- BOTTOM LEFT: Memory -->
+<div class="panel p-bl">
+  <div class="panel-header">Memory Bank</div>
+  <div class="metric-row"><span class="ml">Long-term</span><span class="mv green">Firebase</span></div>
+  <div class="bar"><div class="bar-fill green-fill" style="width:100%"></div></div>
+  <div class="metric-row"><span class="ml">Short-term</span><span class="mv" id="ctx-tokens">0 tokens</span></div>
+  <div class="bar"><div class="bar-fill" id="ctx-bar" style="width:5%"></div></div>
+  <div class="metric-row"><span class="ml">Sessions</span><span class="mv cyan">∞</span></div>
+  <div class="metric-row"><span class="ml">Recall Mode</span><span class="mv cyan">Semantic</span></div>
+</div>
+
+<!-- BOTTOM RIGHT: Voice -->
+<div class="panel p-br">
+  <div class="panel-header">Voice Interface</div>
+  <div class="metric-row"><span class="ml">State</span><span class="mv green" id="voice-state">Listening</span></div>
+  <div class="metric-row"><span class="ml">STT</span><span class="mv cyan">Whisper (local)</span></div>
+  <div class="metric-row"><span class="ml">TTS</span><span class="mv cyan">Piper (local)</span></div>
+  <div class="metric-row"><span class="ml">Wake Word</span><span class="mv green">Armed</span></div>
+  <div class="waveform" id="waveform">
+    <!-- bars injected by JS -->
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ CORE ═════════════════════════════════ -->
+<canvas id="core-canvas"></canvas>
+
+<!-- ═══════════════════════════════ THINKING STREAM ═══════════════════════ -->
+<div class="panel p-thinking">
+  <div class="panel-header">
+    <span>Neural Stream</span>
+    <span class="thinking-dot" id="think-dot"></span>
+  </div>
+  <div class="thinking-scroll" id="think-scroll"></div>
+</div>
+
+<!-- ═══════════════════════════════ INPUT BAR ════════════════════════════ -->
+<div class="input-bar">
+  <div class="input-wrap">
+    <span class="input-prompt">▸</span>
+    <input type="text" id="user-input" placeholder="Speak or type a command..." autocomplete="off" spellcheck="false">
+    <button id="send-btn" onclick="sendMessage()">SEND</button>
+    <button id="mic-btn" onclick="toggleMic()" class="mic-off">MIC</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ RESPONSE ════════════════════════════ -->
+<div class="panel p-response">
+  <div class="panel-header">JARVIS Response</div>
+  <div class="response-text" id="response-text">
+    <span class="dim">Awaiting your command...</span>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
