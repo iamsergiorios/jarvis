@@ -1,0 +1,9 @@
+requests==2.32.5
+python-dotenv==1.2.1
+firebase-admin==7.4.0
+groq==1.0.0
+openai==2.44.0
+faster-whisper==1.1.1
+sounddevice==0.5.1
+pyttsx3==2.98
+numpy==2.2.6

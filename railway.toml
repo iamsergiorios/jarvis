@@ -1,0 +1,7 @@
+[build]
+builder = "nixpacks"
+buildCommand = "pip install -r brain/requirements.txt"
+
+[deploy]
+startCommand = "python3 brain/server.py"
+restartPolicyType = "always"
